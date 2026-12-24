@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using System.Reflection;
 using BepInEx;
+using BepInEx.Configuration;
 using GlobalEnums;
 using HarmonyLib;
 using UnityEngine;
@@ -32,6 +33,8 @@ namespace BellheartArena
         string result;
         int hits;
         bool arrived;
+        ConfigEntry<bool> fightPanel;
+        bool FightPanel => fightPanel == null || fightPanel.Value;
 #if ARENA_PROBE
         bool testing;
         static bool Isolated => self && (self.phase != Phase.Outside || self.testing);
@@ -43,6 +46,8 @@ namespace BellheartArena
         void Awake()
         {
             self = this;
+            fightPanel = Config.Bind("Interface", "ShowFightPanel", true,
+                "Show the panel with HP, Silk, bindings and hits in the top-right corner during a trial. Can also be toggled from the arena menu.");
             var h = new Harmony(Id);
             try
             {

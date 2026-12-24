@@ -33,6 +33,7 @@ To update or uninstall, exit the game and replace or remove that DLL. The unlock
 | Toggle bindings | 1 / 2 / 3 / 4 or click | LB / LT / RT / RB |
 | Clear bindings | 0 | Y |
 | Start | Enter | A |
+| Toggle the in-fight panel | H | X |
 | Close the menu | Esc or F8 | B |
 
 ## Bindings and marks
@@ -53,6 +54,8 @@ The arena skips the opening enemy waves in supported fights. Mid-fight summons a
 The mod uses temporary player and scene data during a trial. It blocks normal saving, achievements and permanent death during the attempt and restores your previous state on return. Loot and story changes stay in the trial. Other mods can still modify gameplay or save files.
 
 Arena progress is stored in `BepInEx/config/BellheartArena.progress.json` by save slot, crest and encounter. Reusing a slot can show the previous character's marks. Moving this file resets arena records for **all** slots. Close the game before managing it.
+
+The panel in the top-right corner during a fight shows HP, Silk, bindings and hits. To turn it on or off for all saves, choose **Fight Panel** in the arena menu or press **H** / **X**. The choice is saved as `ShowFightPanel` in `BepInEx/config/local.silksong.bellheartarena.cfg`.
 
 ## Building and credits
 

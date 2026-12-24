@@ -2,6 +2,7 @@ using GlobalEnums;
 using Binding = BossSequenceController.ChallengeBindings;
 using InControl;
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace BellheartArena
 {
@@ -27,6 +28,8 @@ namespace BellheartArena
         // Vanilla locks the cursor every frame; keep it free inside the arena menu and restore on exit.
         static bool HallClosed() => !self || !self.menu;
 
+        static Dictionary<InputControl, bool> stickHasReset = new Dictionary<InputControl, bool>();
+
         void LateUpdate()
         {
             // When taking fatal damage right at battle start, vanilla can show a delayed boss area title over the black veil.
@@ -34,6 +37,22 @@ namespace BellheartArena
                 title.gameObject.SetActive(false);
             // Let vanilla consume this frame's Esc before re-enabling pause.
             if (closeRequested) CloseMenu();
+        }
+
+        bool StickFlicked(InputControl stick)
+        {
+            var pad = Pad;
+            if (stick.Value > 0.3)
+            {
+                if (stickHasReset[stick])
+                {
+                    stickHasReset[stick] = false;
+                    return true;
+                }
+            } else {
+                stickHasReset[stick] = true;
+            }
+            return false;
         }
 
         void TownInput(bool toggle = false)
@@ -45,15 +64,16 @@ namespace BellheartArena
             {
                 var pad = Pad;
                 if (toggle || TogglePressed || Input.GetKeyDown(KeyCode.Escape) || pad.Action2.WasPressed) { closeRequested = true; return; }
-                if (Input.GetKeyDown(KeyCode.UpArrow) || pad.DPadUp.WasPressed || pad.LeftStickUp.WasPressed) Select(index - 1);
-                if (Input.GetKeyDown(KeyCode.DownArrow) || pad.DPadDown.WasPressed || pad.LeftStickDown.WasPressed) Select(index + 1);
-                if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.mouseScrollDelta.y > 0 || pad.DPadLeft.WasPressed || pad.LeftStickLeft.WasPressed) Page(-1);
-                if (Input.GetKeyDown(KeyCode.RightArrow) || Input.mouseScrollDelta.y < 0 || pad.DPadRight.WasPressed || pad.LeftStickRight.WasPressed) Page(1);
+                if (Input.GetKeyDown(KeyCode.UpArrow) || pad.DPadUp.WasPressed || StickFlicked(pad.LeftStickUp)) Select(index - 1);
+                if (Input.GetKeyDown(KeyCode.DownArrow) || pad.DPadDown.WasPressed || StickFlicked(pad.LeftStickDown)) Select(index + 1);
+                if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.mouseScrollDelta.y > 0 || pad.DPadLeft.WasPressed || StickFlicked(pad.LeftStickLeft)) Page(-1);
+                if (Input.GetKeyDown(KeyCode.RightArrow) || Input.mouseScrollDelta.y < 0 || pad.DPadRight.WasPressed || StickFlicked(pad.LeftStickRight)) Page(1);
                 if (Input.GetKeyDown(KeyCode.Alpha1) || pad.LeftBumper.WasPressed) bindings ^= Binding.Shell;
                 if (Input.GetKeyDown(KeyCode.Alpha2) || pad.LeftTrigger.WasPressed) bindings ^= Binding.Charms;
                 if (Input.GetKeyDown(KeyCode.Alpha3) || pad.RightTrigger.WasPressed) bindings ^= Binding.Soul;
                 if (Input.GetKeyDown(KeyCode.Alpha4) || pad.RightBumper.WasPressed) bindings ^= Binding.Nail;
                 if (Input.GetKeyDown(KeyCode.Alpha0) || pad.Action4.WasPressed) bindings = Binding.None;
+                if (Input.GetKeyDown(KeyCode.H) || pad.Action3.WasPressed) ToggleFightPanel();
                 if (Input.GetKeyDown(KeyCode.Return) || pad.Action1.WasPressed) Challenge();
                 return;
             }
@@ -153,6 +173,11 @@ namespace BellheartArena
                 seatRequestUntil = Time.realtimeSinceStartup + 6f;
                 bench.SendEvent("GET UP");
             }
+        }
+        void ToggleFightPanel()
+        {
+            // BepInEx writes the config file immediately on change, so the choice survives restarts.
+            if (fightPanel != null) fightPanel.Value = !fightPanel.Value;
         }
         void Select(int i) => index = (i + Duel.All.Length) % Duel.All.Length;
         void Page(int step)

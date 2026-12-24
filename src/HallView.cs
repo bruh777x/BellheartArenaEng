@@ -115,7 +115,7 @@ namespace BellheartArena
 
         void OnGUI()
         {
-            if (menu || prompt || guidance != null || (phase == Phase.Fighting && result == null)) DrawInterface();
+            if (menu || prompt || guidance != null || (phase == Phase.Fighting && result == null && FightPanel)) DrawInterface();
             if (veil <= 0 || Event.current.type != EventType.Repaint) return;
             var depth = GUI.depth;
             var color = GUI.color;
@@ -219,6 +219,8 @@ namespace BellheartArena
             if (Link(new Rect(453, 545, 137, 46), "Next Page")) Page(1);
             Text(new Rect(207, 545, 239, 46), $"{page + 1}    /    {(Duel.All.Length + Rows - 1) / Rows}", 19, Bright, true);
             DrawChoice();
+            if (Link(new Rect(780, 600, 218, 42), $"{(PadMode ? "X" : "H")}   Fight Panel: {(FightPanel ? "On" : "Off")}", 15))
+                ToggleFightPanel();
             if (saveWarning != null)
                 Text(new Rect(142, 602, 896, 40), saveWarning, 15, Gold);
             else
